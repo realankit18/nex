@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Stream music seamlessly with a clean, modern, and minimal UI.">
+    <meta property="og:title" content="Next-Gen Music Streaming" />
+    <meta property="og:description" content="A clean, elegant music streaming experience." />
+    <meta property="og:image" content="https://files.catbox.moe/xl33q6.jpg" />
+    <meta name="theme-color" content="#4C6EF5" />
+    <title>NexTune - Song Player</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        :root {
+            --primary-color: #4C6EF5;
+            --bg-light: #F7F9FC;
+            --bg-dark: #1A1A1A;
+            --text-dark: #1A1A1A;
+            --text-light: #F7F9FC;
+            --text-muted: #6B7280;
+            --text-muted-dark: #A3A3A3;
+            --card-bg: #FFFFFF;
+            --card-bg-dark: #262626;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            --shadow-dark: 0 2px 8px rgba(0, 0, 0, 0.2);
+            --border: #E5E7EB;
+            --border-dark: #404040;
+            --progress-bg: #E5E7EB;
+            --progress-bg-dark: #404040;
+            --progress-fill: #4C6EF5;
+            --next-song-bg: #EBF1FF;
+            --next-song-bg-dark: #2A3A7A;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.5;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body.light-mode {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            background: var(--card-bg-dark);
+            border-bottom: 1px solid var(--border-dark);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+            box-shadow: var(--shadow-dark);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        body.light-mode nav {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted-dark);
+            font-size: 20px;
+            transition: color 0.2s;
+        }
+
+        body.light-mode .theme-toggle {
+            color: var(--text-muted);
+        }
+
+        .theme-toggle:hover {
+            color: var(--primary-color);
+        }
+
+        .song-header {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .song-poster {
+            width: 300px;
+            height: 300px;
+            border-radius: 16px;
+            object-fit: cover;
+            margin: 0 auto;
+            display: block;
+            box-shadow: var(--shadow-dark);
+        }
+
+        body.light-mode .song-poster {
+            box-shadow: var(--shadow);
+        }
+
+        .song-poster.placeholder {
+            background: var(--progress-bg-dark);
+        }
+
+        body.light-mode .song-poster.placeholder {
+            background: var(--progress-bg);
+        }
+
+        .song-info {
+            margin-top: 24px;
+        }
+
+        .song-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+            color: var(--text-light);
+        }
+
+        body.light-mode .song-title {
+            color: var(--text-dark);
+        }
+
+        .song-title.placeholder {
+            background: var(--progress-bg-dark);
+            border-radius: 4px;
+            height: 28px;
+            width: 60%;
+            margin: 0 auto;
+        }
+
+        body.light-mode .song-title.placeholder {
+            background: var(--progress-bg);
+        }
+
+        .song-artist {
+            font-size: 16px;
+            color: var(--text-muted-dark);
+            margin: 8px 0 0;
+        }
+
+        body.light-mode .song-artist {
+            color: var(--text-muted);
+        }
+
+        .song-artist.placeholder {
+            background: var(--progress-bg-dark);
+            border-radius: 4px;
+            height: 16px;
+            width: 40%;
+            margin: 8px auto 0;
+        }
+
+        body.light-mode .song-artist.placeholder {
+            background: var(--progress-bg);
+        }
+
+        .player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg-dark);
+            border-top: 1px solid var(--border-dark);
+            padding: 16px 24px;
+            box-shadow: var(--shadow-dark);
+            transform: translateY(100%);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s, border-color 0.3s;
+        }
+
+        body.light-mode .player {
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .player.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        #player-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        #progress {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 6px;
+            background: var(--progress-bg-dark);
+            border-radius: 3px;
+            outline: none;
+            transition: background 0.3s;
+        }
+
+        body.light-mode #progress {
+            background: var(--progress-bg);
+        }
+
+        #progress::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: var(--progress-fill);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        #progress::-webkit-slider-runnable-track {
+            background: linear-gradient(to right, var(--progress-fill) var(--progress-value), var(--progress-bg-dark) var(--progress-value));
+        }
+
+        body.light-mode #progress::-webkit-slider-runnable-track {
+            background: linear-gradient(to right, var(--progress-fill) var(--progress-value), var(--progress-bg) var(--progress-value));
+        }
+
+        .time-indicator {
+            font-size: 12px;
+            color: var(--text-muted-dark);
+            font-weight: 500;
+        }
+
+        body.light-mode .time-indicator {
+            color: var(--text-muted);
+        }
+
+        #player-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        #play-pause {
+            background: var(--primary-color);
+            border: none;
+            border-radius: 50%;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        #play-pause:hover {
+            background: #3B5BDB;
+        }
+
+        #play-pause svg {
+            width: 24px;
+            height: 24px;
+            fill: #FFFFFF;
+        }
+
+        #prev-btn, #next-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted-dark);
+            cursor: pointer;
+            transition: color 0.2s;
+            width: 24px;
+            height: 24px;
+        }
+
+        body.light-mode #prev-btn,
+        body.light-mode #next-btn {
+            color: var(--text-muted);
+        }
+
+        #prev-btn:hover, #next-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .up-next, .recommendations {
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-light);
+            margin-bottom: 16px;
+        }
+
+        body.light-mode h2 {
+            color: var(--text-dark);
+        }
+
+        .song-item {
+            display: flex;
+            align-items: center;
+            background: var(--card-bg-dark);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: var(--shadow-dark);
+        }
+
+        body.light-mode .song-item {
+            background: var(--card-bg);
+            box-shadow: var(--shadow);
+        }
+
+        .song-item.up-next-song {
+            background: var(--next-song-bg-dark);
+        }
+
+        body.light-mode .song-item.up-next-song {
+            background: var(--next-song-bg);
+        }
+
+        .song-item:hover {
+            background: #333333;
+        }
+
+        body.light-mode .song-item:hover {
+            background: #F1F5F9;
+        }
+
+        .song-thumbnail {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            margin-right: 12px;
+            object-fit: cover;
+        }
+
+        .song-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .song-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin: 0;
+            color: var(--text-light);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.light-mode .song-name {
+            color: var(--text-dark);
+        }
+
+        .song-artists {
+            font-size: 12px;
+            color: var(--text-muted-dark);
+            margin: 4px 0 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        body.light-mode .song-artists {
+            color: var(--text-muted);
+        }
+
+        .song-duration {
+            font-size: 12px;
+            color: var(--text-muted-dark);
+            margin-right: 12px;
+        }
+
+        body.light-mode .song-duration {
+            color: var(--text-muted);
+        }
+
+        .play-btn {
+            background: var(--primary-color);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .play-btn:hover {
+            background: #3B5BDB;
+        }
+
+        .play-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .song-item.placeholder {
+            background: var(--card-bg-dark);
+            position: relative;
+            overflow: hidden;
+        }
+
+        body.light-mode .song-item.placeholder {
+            background: var(--card-bg);
+        }
+
+        .song-item.placeholder::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+            animation: shimmer 1.5s infinite;
+        }
+
+        body.light-mode .song-item.placeholder::before {
+            background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.05), transparent);
+        }
+
+        @keyframes shimmer {
+            100% { left: 100%; }
+        }
+
+        .song-item.placeholder .song-thumbnail,
+        .song-item.placeholder .song-name,
+        .song-item.placeholder .song-artists,
+        .song-item.placeholder .song-duration {
+            background: var(--progress-bg-dark);
+            border-radius: 4px;
+        }
+
+        body.light-mode .song-item.placeholder .song-thumbnail,
+        body.light-mode .song-item.placeholder .song-name,
+        body.light-mode .song-item.placeholder .song-artists,
+        body.light-mode .song-item.placeholder .song-duration {
+            background: var(--progress-bg);
+        }
+
+        .song-item.placeholder .song-thumbnail {
+            width: 48px;
+            height: 48px;
+        }
+
+        .song-item.placeholder .song-name {
+            height: 14px;
+            width: 80%;
+        }
+
+        .song-item.placeholder .song-artists {
+            height: 12px;
+            width: 60%;
+            margin-top: 4px;
+        }
+
+        .song-item.placeholder .song-duration {
+            height: 12px;
+            width: 40px;
+        }
+
+        .song-header.placeholder .song-poster,
+        .song-header.placeholder .song-title,
+        .song-header.placeholder .song-artist {
+            background: var(--progress-bg-dark);
+        }
+
+        body.light-mode .song-header.placeholder .song-poster,
+        body.light-mode .song-header.placeholder .song-title,
+        body.light-mode .song-header.placeholder .song-artist {
+            background: var(--progress-bg);
+        }
+
+        footer {
+            text-align: center;
+            padding: 24px;
+            margin-bottom: 80px;
+            color: var(--text-muted-dark);
+            font-size: 12px;
+        }
+
+        body.light-mode footer {
+            color: var(--text-muted);
+        }
+
+        footer .brand {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+
+            .song-poster {
+                width: 200px;
+                height: 200px;
+            }
+
+            .song-title {
+                font-size: 24px;
+            }
+
+            .song-title.placeholder {
+                height: 24px;
+            }
+
+            .song-artist {
+                font-size: 14px;
+            }
+
+            .song-artist.placeholder {
+                height: 14px;
+            }
+
+            .song-item {
+                padding: 10px;
+            }
+
+            .song-thumbnail {
+                width: 40px;
+                height: 40px;
+            }
+
+            .song-name {
+                font-size: 13px;
+            }
+
+            .song-artists, .song-duration {
+                font-size: 11px;
+            }
+
+            .play-btn {
+                width: 28px;
+                height: 28px;
+            }
+
+            .play-btn svg {
+                width: 14px;
+                height: 14px;
+            }
+
+            #play-pause {
+                width: 48px;
+                height: 48px;
+            }
+
+            #play-pause svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            #prev-btn, #next-btn {
+                width: 20px;
+                height: 20px;
+            }
+
+            .progress-container {
+                gap: 8px;
+            }
+
+            .time-indicator {
+                font-size: 11px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 12px;
+            }
+
+            .song-poster {
+                width: 160px;
+                height: 160px;
+            }
+
+            .song-title {
+                font-size: 20px;
+            }
+
+            .song-title.placeholder {
+                height: 20px;
+            }
+
+            .song-artist {
+                font-size: 13px;
+            }
+
+            .song-artist.placeholder {
+                height: 13px;
+            }
+
+            #player-controls {
+                gap: 16px;
+            }
+
+            #play-pause {
+                width: 40px;
+                height: 40px;
+            }
+
+            #play-pause svg {
+                width: 18px;
+                height: 18px;
+            }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+    <nav>
+        <div class="logo">NexTune</div>
+        <button class="theme-toggle" id="theme-toggle" aria-label="Switch to light mode">
+            <i class="fas fa-sun"></i>
+        </button>
+    </nav>
+
+    <div class="container">
+        <div class="song-header placeholder" id="song-header">
+            <div class="song-poster placeholder"></div>
+            <div class="song-info">
+                <h1 class="song-title placeholder"></h1>
+                <p class="song-artist placeholder"></p>
+            </div>
+        </div>
+
+        <div class="up-next">
+            <h2>Up Next</h2>
+            <div id="up-next">
+                <div class="song-item placeholder up-next-song">
+                    <div class="song-thumbnail"></div>
+                    <div class="song-details">
+                        <h3 class="song-name"></h3>
+                        <p class="song-artists"></p>
+                    </div>
+                    <span class="song-duration"></span>
+                    <div class="play-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                            <title>Play song</title>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="recommendations">
+            <h2>Recommended Songs</h2>
+            <div id="recommendations">
+                <div class="song-item placeholder">
+                    <div class="song-thumbnail"></div>
+                    <div class="song-details">
+                        <h3 class="song-name"></h3>
+                        <p class="song-artists"></p>
+                    </div>
+                    <span class="song-duration"></span>
+                    <div class="play-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                            <title>Play song</title>
+                        </svg>
+                    </div>
+                </div>
+                <div class="song-item placeholder">
+                    <div class="song-thumbnail"></div>
+                    <div class="song-details">
+                        <h3 class="song-name"></h3>
+                        <p class="song-artists"></p>
+                    </div>
+                    <span class="song-duration"></span>
+                    <div class="play-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                            <title>Play song</title>
+                        </svg>
+                    </div>
+                </div>
+                <div class="song-item placeholder">
+                    <div class="song-thumbnail"></div>
+                    <div class="song-details">
+                        <h3 class="song-name"></h3>
+                        <p class="song-artists"></p>
+                    </div>
+                    <span class="song-duration"></span>
+                    <div class="play-btn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                            <title>Play song</title>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p><span class="brand">NexTune</span> &copy; 2025. All rights reserved.</p>
+    </footer>
+
+    <audio id="audio" preload="none"></audio>
+    <div class="player" id="player">
+        <div id="player-content">
+            <div class="progress-container">
+                <span class="time-indicator" id="current-time">0:00</span>
+                <input type="range" id="progress" min="0" max="100" value="0" aria-label="Song progress">
+                <span class="time-indicator" id="duration">0:00</span>
+            </div>
+            <div id="player-controls">
+                <button id="prev-btn" aria-label="Previous song">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/>
+                        <title>Previous song</title>
+                    </svg>
+                </button>
+                <button id="play-pause" aria-label="Play or pause song">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                        <title>Play song</title>
+                    </svg>
+                </button>
+                <button id="next-btn" aria-label="Next song">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M16 6h2v12h-2zm-3.5 6l-8.5 6V6z"/>
+                        <title>Next song</title>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const audio = document.getElementById('audio');
+            const playPauseBtn = document.getElementById('play-pause');
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const progress = document.getElementById('progress');
+            const player = document.getElementById('player');
+            const currentTime = document.getElementById('current-time');
+            const duration = document.getElementById('duration');
+            const themeToggle = document.getElementById('theme-toggle');
+            const songHeader = document.getElementById('song-header');
+            const upNextContainer = document.getElementById('up-next');
+            const recommendationsContainer = document.getElementById('recommendations');
+
+            let currentSong = {};
+            let recommendationSongs = [];
+            let currentSongIndex = 0;
+
+            function formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            }
+
+            function playSong(url, title, artist, thumbnail, songId, startTime = 0, autoPlay = true) {
+                audio.src = url;
+                audio.currentTime = startTime;
+                player.classList.add('active');
+                currentSong = { url, title, artist, thumbnail, id: songId };
+
+                playPauseBtn.innerHTML = autoPlay ? `
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                        <title>Pause song</title>
+                    </svg>` : `
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                        <title>Play song</title>
+                    </svg>`;
+                playPauseBtn.setAttribute('aria-label', autoPlay ? 'Pause song' : 'Play song');
+
+                if (autoPlay) {
+                    const playPromise = audio.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(error => {
+                            console.warn('Autoplay failed:', error);
+                            playPauseBtn.innerHTML = `
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8 5v14l11-7z"/>
+                                    <title>Play song</title>
+                                </svg>`;
+                            playPauseBtn.setAttribute('aria-label', 'Play song');
+                        });
+                    }
+                }
+
+                saveSongState();
+            }
+
+            function sanitizeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str || '';
+                return div.innerHTML;
+            }
+
+            function saveSongState() {
+                if (currentSong.url) {
+                    localStorage.setItem('currentSong', JSON.stringify({
+                        ...currentSong,
+                        currentTime: audio.currentTime,
+                        isPlaying: !audio.paused,
+                        recommendationSongs,
+                        currentSongIndex
+                    }));
+                }
+            }
+
+            function clearSongState() {
+                localStorage.removeItem('currentSong');
+                currentSong = {};
+                recommendationSongs = [];
+                currentSongIndex = 0;
+            }
+
+            function updateRecommendations() {
+                upNextContainer.innerHTML = '';
+                if (recommendationSongs.length > 0) {
+                    const nextIndex = (currentSongIndex + 1) % recommendationSongs.length;
+                    const nextSong = recommendationSongs[nextIndex];
+                    const nextImage = nextSong.image?.find(img => img.quality === '500x500')?.url || nextSong.image?.[0]?.url || '';
+                    const nextArtist = nextSong.artists?.primary?.[0]?.name || 'Unknown Artist';
+                    const nextStreamUrl = nextSong.downloadUrl?.find(dl => dl.quality === '320kbps')?.url || nextSong.downloadUrl?.[0]?.url || '';
+                    const nextDuration = formatTime(nextSong.duration || 0);
+                    upNextContainer.innerHTML = `
+                        <div class="song-item up-next-song" role="button" aria-label="Play ${sanitizeHTML(nextSong.name)}">
+                            <img class="song-thumbnail" src="${sanitizeHTML(nextImage)}" alt="${sanitizeHTML(nextSong.name)}">
+                            <div class="song-details">
+                                <h3 class="song-name">${sanitizeHTML(nextSong.name)}</h3>
+                                <p class="song-artists">${sanitizeHTML(nextArtist)}</p>
+                            </div>
+                            <span class="song-duration">${nextDuration}</span>
+                            <div class="play-btn" data-url="${sanitizeHTML(nextStreamUrl)}" data-title="${sanitizeHTML(nextSong.name)}" data-artist="${sanitizeHTML(nextArtist)}" data-id="${sanitizeHTML(nextSong.id)}" data-thumbnail="${sanitizeHTML(nextImage)}" aria-label="Play ${sanitizeHTML(nextSong.name)}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M8 5v14l11-7z"/>
+                                    <title>Play ${sanitizeHTML(nextSong.name)}</title>
+                                </svg>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                recommendationsContainer.innerHTML = '';
+                recommendationSongs.forEach(song => {
+                    const item = document.createElement('div');
+                    item.classList.add('song-item');
+                    item.setAttribute('role', 'button');
+                    item.setAttribute('aria-label', `Play ${sanitizeHTML(song.name)}`);
+                    const songImage = song.image?.find(img => img.quality === '500x500')?.url || song.image?.[0]?.url || '';
+                    const songArtist = song.artists?.primary?.[0]?.name || 'Unknown Artist';
+                    const streamUrl = song.downloadUrl?.find(dl => dl.quality === '320kbps')?.url || song.downloadUrl?.[0]?.url || '';
+                    const songDuration = formatTime(song.duration || 0);
+                    item.innerHTML = `
+                        <img class="song-thumbnail" src="${sanitizeHTML(songImage)}" alt="${sanitizeHTML(song.name)}">
+                        <div class="song-details">
+                            <h3 class="song-name">${sanitizeHTML(song.name)}</h3>
+                            <p class="song-artists">${sanitizeHTML(songArtist)}</p>
+                        </div>
+                        <span class="song-duration">${songDuration}</span>
+                        <div class="play-btn" data-url="${sanitizeHTML(streamUrl)}" data-title="${sanitizeHTML(song.name)}" data-artist="${sanitizeHTML(songArtist)}" data-id="${sanitizeHTML(song.id)}" data-thumbnail="${sanitizeHTML(songImage)}" aria-label="Play ${sanitizeHTML(song.name)}">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M8 5v14l11-7z"/>
+                                <title>Play ${sanitizeHTML(song.name)}</title>
+                            </svg>
+                        </div>
+                    `;
+                    recommendationsContainer.appendChild(item);
+                });
+            }
+
+            audio.addEventListener('timeupdate', () => {
+                if (audio.duration) {
+                    const progressPercent = (audio.currentTime / audio.duration) * 100;
+                    progress.value = progressPercent;
+                    progress.style.setProperty('--progress-value', `${progressPercent}%`);
+                    currentTime.textContent = formatTime(audio.currentTime);
+                    duration.textContent = formatTime(audio.duration);
+                    saveSongState();
+                }
+            });
+
+            audio.addEventListener('play', () => {
+                playPauseBtn.innerHTML = `
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                        <title>Pause song</title>
+                    </svg>`;
+                playPauseBtn.setAttribute('aria-label', 'Pause song');
+                saveSongState();
+            });
+
+            audio.addEventListener('pause', () => {
+                playPauseBtn.innerHTML = `
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                        <title>Play song</title>
+                    </svg>`;
+                playPauseBtn.setAttribute('aria-label', 'Play song');
+                saveSongState();
+            });
+
+            audio.addEventListener('ended', () => {
+                if (recommendationSongs.length > 0) {
+                    currentSongIndex = (currentSongIndex + 1) % recommendationSongs.length;
+                    const nextSong = recommendationSongs[currentSongIndex];
+                    window.location.href = `song.html?id=${nextSong.id}`;
+                } else {
+                    playPauseBtn.innerHTML = `
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                            <title>Play song</title>
+                        </svg>`;
+                    playPauseBtn.setAttribute('aria-label', 'Play song');
+                    saveSongState();
+                }
+            });
+
+            playPauseBtn.addEventListener('click', () => {
+                if (audio.paused) {
+                    audio.play().catch(error => console.error('Play failed:', error));
+                    playPauseBtn.innerHTML = `
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                            <title>Pause song</title>
+                        </svg>`;
+                    playPauseBtn.setAttribute('aria-label', 'Pause song');
+                } else {
+                    audio.pause();
+                    playPauseBtn.innerHTML = `
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z"/>
+                            <title>Play song</title>
+                        </svg>`;
+                    playPauseBtn.setAttribute('aria-label', 'Play song');
+                }
+                saveSongState();
+            });
+
+            progress.addEventListener('input', () => {
+                audio.currentTime = (progress.value / 100) * audio.duration;
+                saveSongState();
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (recommendationSongs.length > 0) {
+                    currentSongIndex = currentSongIndex > 0 ? currentSongIndex - 1 : recommendationSongs.length - 1;
+                    const prevSong = recommendationSongs[currentSongIndex];
+                    window.location.href = `song.html?id=${prevSong.id}`;
+                } else {
+                    audio.currentTime = 0;
+                    audio.play();
+                    saveSongState();
+                }
+            });
+
+            nextBtn.addEventListener('click', () => {
+                if (recommendationSongs.length > 0) {
+                    currentSongIndex = (currentSongIndex + 1) % recommendationSongs.length;
+                    const nextSong = recommendationSongs[currentSongIndex];
+                    window.location.href = `song.html?id=${nextSong.id}`;
+                } else {
+                    audio.currentTime = 0;
+                    audio.play();
+                    saveSongState();
+                }
+            });
+
+            themeToggle.addEventListener('click', () => {
+                document.body.classList.toggle('light-mode');
+                const isLightMode = document.body.classList.contains('light-mode');
+                localStorage.setItem('theme', isLightMode ? 'light' : 'dark');
+                themeToggle.innerHTML = isLightMode ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
+                themeToggle.setAttribute('aria-label', isLightMode ? 'Switch to dark mode' : 'Switch to light mode');
+            });
+
+            // Load saved theme
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-mode');
+                document.body.classList.remove('dark-mode');
+                themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+                themeToggle.setAttribute('aria-label', 'Switch to dark mode');
+            } else {
+                document.body.classList.add('dark-mode');
+                themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+                themeToggle.setAttribute('aria-label', 'Switch to light mode');
+            }
+
+            // Restore saved song state and UI
+            const savedSong = localStorage.getItem('currentSong');
+            if (savedSong) {
+                const { url, title, artist, thumbnail, id, currentTime, isPlaying, recommendationSongs: savedRecommendations, currentSongIndex: savedIndex } = JSON.parse(savedSong);
+                if (url && id) {
+                    currentSong = { url, title, artist, thumbnail, id };
+                    recommendationSongs = savedRecommendations || [];
+                    currentSongIndex = savedIndex || 0;
+                    playSong(url, title, artist, thumbnail, id, currentTime, isPlaying);
+
+                    // Fetch song details to update UI
+                    try {
+                        const [songResponse, recommendationsResponse] = await Promise.all([
+                            fetch(`https://saavn.dev/api/songs/${id}`).then(res => res.json()),
+                            fetch(`https://jiosavan-azure.vercel.app/api/songs/${id}/suggestions`).then(res => res.json())
+                        ]);
+
+                        if (songResponse.success && songResponse.data?.length > 0) {
+                            const song = songResponse.data[0];
+                            const imageUrl = song.image?.find(img => img.quality === '500x500')?.url || song.image?.[0]?.url || '';
+                            const artistName = song.artists?.primary?.[0]?.name || 'Unknown Artist';
+                            const albumId = song.album?.id || '';
+
+                            songHeader.classList.remove('placeholder');
+                            songHeader.innerHTML = `
+                                <a href="album.html?id=${sanitizeHTML(albumId)}">
+                                    <img class="song-poster" src="${sanitizeHTML(imageUrl)}" alt="${sanitizeHTML(song.name)}">
+                                </a>
+                                <div class="song-info">
+                                    <h1 class="song-title">${sanitizeHTML(song.name)}</h1>
+                                    <p class="song-artist">${sanitizeHTML(artistName)}</p>
+                                </div>
+                            `;
+                        }
+
+                        if (recommendationsResponse.success && recommendationsResponse.data) {
+                            recommendationSongs = recommendationsResponse.data.slice(0, 10);
+                            currentSongIndex = recommendationSongs.findIndex(s => s.id === id) || 0;
+                            updateRecommendations();
+                            saveSongState();
+                        }
+                    } catch (error) {
+                        console.error('Error restoring saved song UI:', error);
+                    }
+                }
+            }
+
+            // Handle popstate for back/forward navigation
+            window.addEventListener('popstate', async () => {
+                const savedSong = localStorage.getItem('currentSong');
+                if (savedSong) {
+                    const { url, title, artist, thumbnail, id, currentTime, isPlaying, recommendationSongs: savedRecommendations, currentSongIndex: savedIndex } = JSON.parse(savedSong);
+                    if (url && id) {
+                        currentSong = { url, title, artist, thumbnail, id };
+                        recommendationSongs = savedRecommendations || [];
+                        currentSongIndex = savedIndex || 0;
+                        playSong(url, title, artist, thumbnail, id, currentTime, isPlaying);
+
+                        // Fetch song details to update UI
+                        try {
+                            const [songResponse, recommendationsResponse] = await Promise.all([
+                                fetch(`https://saavn.dev/api/songs/${id}`).then(res => res.json()),
+                                fetch(`https://jiosavan-azure.vercel.app/api/songs/${id}/suggestions`).then(res => res.json())
+                            ]);
+
+                            if (songResponse.success && songResponse.data?.length > 0) {
+                                const song = songResponse.data[0];
+                                const imageUrl = song.image?.find(img => img.quality === '500x500')?.url || song.image?.[0]?.url || '';
+                                const artistName = song.artists?.primary?.[0]?.name || 'Unknown Artist';
+                                const albumId = song.album?.id || '';
+
+                                songHeader.classList.remove('placeholder');
+                                songHeader.innerHTML = `
+                                    <a href="album.html?id=${sanitizeHTML(albumId)}">
+                                        <img class="song-poster" src="${sanitizeHTML(imageUrl)}" alt="${sanitizeHTML(song.name)}">
+                                    </a>
+                                    <div class="song-info">
+                                        <h1 class="song-title">${sanitizeHTML(song.name)}</h1>
+                                        <p class="song-artist">${sanitizeHTML(artistName)}</p>
+                                    </div>
+                                `;
+                            }
+
+                            if (recommendationsResponse.success && recommendationsResponse.data) {
+                                recommendationSongs = recommendationsResponse.data.slice(0, 10);
+                                currentSongIndex = recommendationSongs.findIndex(s => s.id === id) || 0;
+                                updateRecommendations();
+                                saveSongState();
+                            }
+                        } catch (error) {
+                            console.error('Error restoring song UI on popstate:', error);
+                        }
+                    }
+                }
+            });
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const songId = urlParams.get('id');
+            if (songId && songId !== currentSong.id) {
+                currentSong.id = songId;
+                try {
+                    const [songResponse, recommendationsResponse] = await Promise.all([
+                        fetch(`https://saavn.dev/api/songs/${songId}`).then(res => res.json()),
+                        fetch(`https://jiosavan-azure.vercel.app/api/songs/${songId}/suggestions`).then(res => res.json())
+                    ]);
+
+                    if (songResponse.success && songResponse.data?.length > 0) {
+                        const song = songResponse.data[0];
+                        const imageUrl = song.image?.find(img => img.quality === '500x500')?.url || song.image?.[0]?.url || '';
+                        const artistName = song.artists?.primary?.[0]?.name || 'Unknown Artist';
+                        const streamUrl = song.downloadUrl?.find(dl => dl.quality === '320kbps')?.url || song.downloadUrl?.[0]?.url || '';
+                        const albumId = song.album?.id || '';
+
+                        songHeader.classList.remove('placeholder');
+                        songHeader.innerHTML = `
+                            <a href="album.html?id=${sanitizeHTML(albumId)}">
+                                <img class="song-poster" src="${sanitizeHTML(imageUrl)}" alt="${sanitizeHTML(song.name)}">
+                            </a>
+                            <div class="song-info">
+                                <h1 class="song-title">${sanitizeHTML(song.name)}</h1>
+                                <p class="song-artist">${sanitizeHTML(artistName)}</p>
+                            </div>
+                        `;
+
+                        currentSong.downloadUrl = song.downloadUrl;
+                        playSong(streamUrl, song.name, artistName, imageUrl, songId);
+                    } else {
+                        console.error('Invalid song response:', songResponse);
+                    }
+
+                    if (recommendationsResponse.success && recommendationsResponse.data) {
+                        recommendationSongs = recommendationsResponse.data.slice(0, 10);
+                        currentSongIndex = recommendationSongs.findIndex(s => s.id === songId) || 0;
+                        updateRecommendations();
+                        saveSongState();
+                    } else {
+                        console.error('Invalid recommendations response:', recommendationsResponse);
+                    }
+                } catch (error) {
+                    console.error('Error fetching song data:', error);
+                }
+            }
+
+            document.addEventListener('click', async event => {
+                if (event.target.closest('.play-btn')) {
+                    event.stopPropagation();
+                    const playBtn = event.target.closest('.play-btn');
+                    const { url, title, artist, id, thumbnail } = playBtn.dataset;
+                    if (id !== currentSong.id) {
+                        currentSongIndex = recommendationSongs.findIndex(s => s.id === id) || 0;
+                        try {
+                            const recommendationsResponse = await fetch(`https://jiosavan-azure.vercel.app/api/songs/${id}/suggestions`).then(res => res.json());
+                            if (recommendationsResponse.success && recommendationsResponse.data) {
+                                recommendationSongs = recommendationsResponse.data.slice(0, 10);
+                                currentSongIndex = recommendationSongs.findIndex(s => s.id === id) || 0;
+                                saveSongState();
+                            } else {
+                                console.error('Invalid recommendations response:', recommendationsResponse);
+                            }
+                        } catch (error) {
+                            console.error('Error fetching recommendations:', error);
+                        }
+                        window.location.href = `song.html?id=${id}`;
+                    } else {
+                        playSong(url, title, artist, thumbnail, id);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
